@@ -1,0 +1,230 @@
+{% extends "base.html" %}
+{% block title %}Detect Fake News — TruthLens AI{% endblock %}
+
+{% block content %}
+
+<div class="page-hero">
+  <div class="container position-relative">
+    <div class="page-title">⚡ Fake News Detector</div>
+    <div class="page-subtitle">Paste article text or enter a URL to get an instant AI verdict</div>
+  </div>
+</div>
+
+<div class="container py-5">
+  <div class="row gy-5">
+
+    <!-- ── Text Detection ── -->
+    <div class="col-lg-8">
+      <div class="card-dark mb-4">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem">
+          <h5 class="font-display mb-0" style="font-weight:700">Paste News Article / Headline</h5>
+          <span style="font-size:.75rem;color:var(--text-muted)">
+            <span id="char-count">0</span> chars
+          </span>
+        </div>
+
+        <textarea id="news-text" class="predict-textarea"
+          placeholder="Paste a news article, headline, or any text you want to verify…" rows="8"></textarea>
+
+        <!-- Sample texts -->
+        <div class="mt-2 mb-3">
+          <span style="font-size:.75rem;color:var(--text-muted);margin-right:8px">Try a sample:</span>
+          <button class="sample-btn"
+            data-text="Scientists at Harvard Medical School have published peer-reviewed research showing a new mRNA-based treatment reduced Alzheimer's progression by 40% in phase 2 clinical trials. The findings, published in Nature Medicine, will proceed to a larger phase 3 study next year."
+            style="background:var(--bg-secondary);border:1px solid var(--border);border-radius:4px;padding:3px 10px;font-size:.75rem;color:var(--real-color);cursor:pointer;margin-right:6px;transition:.2s"
+            onmouseover="this.style.borderColor='var(--real-color)'"
+            onmouseout="this.style.borderColor='var(--border)'">
+            ✓ Real-style
+          </button>
+          <button class="sample-btn"
+            data-text="BOMBSHELL EXPOSED: Government whistleblowers reveal SHOCKING truth about 5G towers secretly implanting nanobots through your BREATHING! Big Tech and mainstream media DESPERATELY trying to cover this up. SHARE BEFORE THEY DELETE THIS!!!"
+            style="background:var(--bg-secondary);border:1px solid var(--border);border-radius:4px;padding:3px 10px;font-size:.75rem;color:var(--fake-color);cursor:pointer;transition:.2s"
+            onmouseover="this.style.borderColor='var(--fake-color)'"
+            onmouseout="this.style.borderColor='var(--border)'">
+            ⚠ Fake-style
+          </button>
+        </div>
+
+        <div class="d-flex gap-2">
+          <button id="detect-btn" class="btn-analyze flex-grow-1">
+            ⚡ Analyze Text
+          </button>
+          <button id="clear-btn"
+            style="background:var(--bg-secondary);border:1px solid var(--border);border-radius:6px;padding:12px 20px;color:var(--text-secondary);cursor:pointer;font-size:.875rem;transition:.2s"
+            onmouseover="this.style.borderColor='var(--border-light)';this.style.color='var(--text-primary)'"
+            onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--text-secondary)'">
+            Clear
+          </button>
+        </div>
+      </div>
+
+      <!-- Result Panel -->
+      <div id="result-panel" class="result-panel">
+        <div class="result-verdict">
+          <div class="verdict-icon fake">⚠</div>
+          <div class="verdict-text">
+            <div class="verdict-label fake">FAKE NEWS</div>
+            <div class="verdict-sub">Confidence: 0%</div>
+          </div>
+        </div>
+
+        <div class="confidence-bar-wrap">
+          <div class="confidence-bar-label">
+            <span>Confidence Score</span>
+            <span class="fake-prob font-mono">0%</span>
+          </div>
+          <div class="confidence-bar">
+            <div class="confidence-fill fake" style="width:0%"></div>
+          </div>
+        </div>
+
+        <div class="row mt-3 g-3">
+          <div class="col-6">
+            <div style="background:rgba(255,59,92,0.08);border:1px solid rgba(255,59,92,0.15);border-radius:10px;padding:1rem;text-align:center">
+              <div style="font-size:.7rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px">Fake Probability</div>
+              <div class="fake-prob font-display" style="font-size:1.8rem;font-weight:800;color:var(--fake-color)">0%</div>
+            </div>
+          </div>
+          <div class="col-6">
+            <div style="background:rgba(0,208,132,0.08);border:1px solid rgba(0,208,132,0.15);border-radius:10px;padding:1rem;text-align:center">
+              <div style="font-size:.7rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px">Real Probability</div>
+              <div class="real-prob font-display" style="font-size:1.8rem;font-weight:800;color:var(--real-color)">0%</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-3">
+          <div style="font-size:.75rem;color:var(--text-muted);margin-bottom:.5rem;text-transform:uppercase;letter-spacing:.08em">Probability Distribution</div>
+          <div style="background:var(--bg-secondary);border-radius:10px;padding:1rem">
+            <canvas id="result-donut" width="220" height="140" style="display:block;margin:0 auto"></canvas>
+            <div style="display:flex;justify-content:center;gap:2rem;margin-top:.75rem">
+              <span style="font-size:.75rem;color:var(--fake-color)">● FAKE</span>
+              <span style="font-size:.75rem;color:var(--real-color)">● REAL</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- URL Analyzer -->
+      <div class="card-dark mt-4">
+        <h5 class="font-display mb-1" style="font-weight:700">🔗 URL Analyzer</h5>
+        <p style="font-size:.85rem;color:var(--text-secondary);margin-bottom:1.25rem">
+          Enter a news article URL to automatically extract and analyze the content.
+        </p>
+        <div class="d-flex gap-2">
+          <input id="url-input" class="url-input" type="url"
+            placeholder="https://news-article-url.com/article-title">
+          <button id="url-btn" class="btn-analyze">
+            🔗 Fetch & Analyze
+          </button>
+        </div>
+
+        <!-- URL Result -->
+        <div id="url-result-panel" class="result-panel mt-3">
+          <div class="result-verdict">
+            <div class="verdict-icon fake">⚠</div>
+            <div class="verdict-text">
+              <div class="verdict-label fake">FAKE NEWS</div>
+              <div class="verdict-sub">Confidence: 0%</div>
+            </div>
+          </div>
+          <div class="confidence-bar-wrap">
+            <div class="confidence-bar-label">
+              <span>Confidence Score</span>
+              <span class="fake-prob font-mono">0%</span>
+            </div>
+            <div class="confidence-bar">
+              <div class="confidence-fill fake" style="width:0%"></div>
+            </div>
+          </div>
+          <div class="row mt-3 g-2">
+            <div class="col-6">
+              <div style="text-align:center;background:rgba(255,59,92,0.08);border:1px solid rgba(255,59,92,0.15);border-radius:8px;padding:.75rem">
+                <div style="font-size:.7rem;color:var(--text-muted)">FAKE</div>
+                <div class="fake-prob font-mono" style="color:var(--fake-color);font-weight:700">0%</div>
+              </div>
+            </div>
+            <div class="col-6">
+              <div style="text-align:center;background:rgba(0,208,132,0.08);border:1px solid rgba(0,208,132,0.15);border-radius:8px;padding:.75rem">
+                <div style="font-size:.7rem;color:var(--text-muted)">REAL</div>
+                <div class="real-prob font-mono" style="color:var(--real-color);font-weight:700">0%</div>
+              </div>
+            </div>
+          </div>
+          <div class="mt-3">
+            <div style="font-size:.75rem;color:var(--text-muted);margin-bottom:.4rem">Extracted Text Preview:</div>
+            <div id="extracted-text" style="font-size:.8rem;color:var(--text-secondary);background:var(--bg-secondary);border-radius:8px;padding:.75rem;max-height:100px;overflow:auto;font-family:var(--font-mono);line-height:1.5"></div>
+          </div>
+          <canvas id="url-donut" width="200" height="140" style="display:none"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Sidebar ── -->
+    <div class="col-lg-4">
+      <div class="card-dark mb-4">
+        <h6 class="font-display" style="font-weight:700;margin-bottom:1rem">How It Works</h6>
+        <div class="d-flex flex-column gap-3">
+          {% for step in [
+            ("1", "Paste text or URL", "var(--accent-blue)"),
+            ("2", "NLP preprocessing", "var(--accent-amber)"),
+            ("3", "TF-IDF features extracted", "var(--accent-purple)"),
+            ("4", "ML model predicts", "var(--fake-color)"),
+            ("5", "Result + confidence shown", "var(--real-color)"),
+          ] %}
+          <div style="display:flex;gap:.75rem;align-items:center">
+            <div style="width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,0.05);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:.75rem;color:{{ step[2] }};font-weight:700;font-family:var(--font-mono)">{{ step[0] }}</div>
+            <span style="font-size:.85rem;color:var(--text-secondary)">{{ step[1] }}</span>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="card-dark mb-4">
+        <h6 class="font-display" style="font-weight:700;margin-bottom:1rem">Fake News Red Flags</h6>
+        <ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:.6rem">
+          {% for flag in [
+            "ALL CAPS headlines",
+            "Excessive exclamation marks!!!",
+            "Vague anonymous sources",
+            '"Share before deleted" urgency',
+            "Emotional manipulation language",
+            "No author or publication",
+            "Conspiracy framing",
+          ] %}
+          <li style="font-size:.82rem;color:var(--text-secondary);display:flex;gap:.5rem;align-items:flex-start">
+            <span style="color:var(--fake-color);flex-shrink:0">▸</span> {{ flag }}
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+
+      <div class="card-dark">
+        <h6 class="font-display" style="font-weight:700;margin-bottom:1rem">Model Info</h6>
+        <div style="font-size:.82rem;color:var(--text-secondary);line-height:1.7">
+          <div style="display:flex;justify-content:space-between;padding:.4rem 0;border-bottom:1px solid var(--border)">
+            <span>Algorithm</span>
+            <span class="font-mono" style="color:var(--accent-blue)">Logistic Regression</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;padding:.4rem 0;border-bottom:1px solid var(--border)">
+            <span>Features</span>
+            <span class="font-mono" style="color:var(--text-primary)">TF-IDF (10k)</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;padding:.4rem 0;border-bottom:1px solid var(--border)">
+            <span>n-grams</span>
+            <span class="font-mono" style="color:var(--text-primary)">Unigram + Bigram</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;padding:.4rem 0">
+            <span>Training samples</span>
+            <span class="font-mono" style="color:var(--text-primary)">1,600</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/predict.js') }}"></script>
+{% endblock %}

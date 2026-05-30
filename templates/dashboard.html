@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% block title %}Model Dashboard — TruthLens AI{% endblock %}
+
+{% block content %}
+<div class="page-hero">
+  <div class="container">
+    <div class="page-title">📊 Model Comparison Dashboard</div>
+    <div class="page-subtitle">Performance metrics across all four trained classifiers</div>
+  </div>
+</div>
+
+<div class="container py-5">
+
+  <!-- Summary cards -->
+  <div class="row g-4 mb-5">
+    {% set colors = ["var(--accent-blue)", "var(--real-color)", "var(--accent-amber)", "var(--fake-color)"] %}
+    {% for m in metrics %}
+    <div class="col-sm-6 col-xl-3">
+      <div class="stat-card" style="text-align:left">
+        <div style="font-size:.7rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.1em;margin-bottom:.5rem">{{ m.name }}</div>
+        <div class="stat-number" style="font-size:2rem;color:{{ colors[loop.index0] }}">{{ m.accuracy }}%</div>
+        <div class="stat-label">Accuracy</div>
+        <hr class="divider" style="margin:.75rem 0">
+        <div style="display:flex;gap:1rem;font-size:.78rem">
+          <span style="color:var(--text-muted)">F1 <span class="font-mono" style="color:var(--text-secondary)">{{ m.f1 }}%</span></span>
+          <span style="color:var(--text-muted)">P <span class="font-mono" style="color:var(--text-secondary)">{{ m.precision }}%</span></span>
+          <span style="color:var(--text-muted)">R <span class="font-mono" style="color:var(--text-secondary)">{{ m.recall }}%</span></span>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- Charts row -->
+  <div class="row g-4 mb-5">
+    <div class="col-md-6">
+      <div class="card-dark">
+        <h6 class="font-display mb-3" style="font-weight:700">Accuracy Comparison</h6>
+        <canvas id="accuracy-chart" width="500" height="160"></canvas>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="card-dark">
+        <h6 class="font-display mb-3" style="font-weight:700">F1 Score Comparison</h6>
+        <canvas id="f1-chart" width="500" height="160"></canvas>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="card-dark">
+        <h6 class="font-display mb-3" style="font-weight:700">Precision Comparison</h6>
+        <canvas id="precision-chart" width="500" height="160"></canvas>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="card-dark">
+        <h6 class="font-display mb-3" style="font-weight:700">Recall Comparison</h6>
+        <canvas id="recall-chart" width="500" height="160"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Leaderboard -->
+  <div class="row g-4 mb-5">
+    <div class="col-lg-8">
+      <div class="card-dark">
+        <h6 class="font-display mb-3" style="font-weight:700">Model Leaderboard</h6>
+        <table class="history-table w-100">
+          <thead>
+            <tr>
+              <th>#</th><th>Model</th><th>Accuracy</th>
+              <th>Precision</th><th>Recall</th><th>F1 Score</th>
+            </tr>
+          </thead>
+          <tbody id="leaderboard-body"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="col-lg-4">
+      <div class="card-dark h-100">
+        <h6 class="font-display mb-3" style="font-weight:700">
+          Confusion Matrix
+          <span id="cm-model-name" style="font-weight:400;font-size:.8rem;color:var(--text-muted)"></span>
+        </h6>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:.5rem;text-align:center">
+          <div style="background:rgba(0,208,132,0.12);border:1px solid rgba(0,208,132,0.2);border-radius:8px;padding:1.25rem">
+            <div style="font-size:.65rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.3rem">True Negative</div>
+            <div id="cm-tn" class="font-display" style="font-size:2rem;font-weight:800;color:var(--real-color)">—</div>
+          </div>
+          <div style="background:rgba(255,59,92,0.12);border:1px solid rgba(255,59,92,0.2);border-radius:8px;padding:1.25rem">
+            <div style="font-size:.65rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.3rem">False Positive</div>
+            <div id="cm-fp" class="font-display" style="font-size:2rem;font-weight:800;color:var(--fake-color)">—</div>
+          </div>
+          <div style="background:rgba(255,59,92,0.12);border:1px solid rgba(255,59,92,0.2);border-radius:8px;padding:1.25rem">
+            <div style="font-size:.65rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.3rem">False Negative</div>
+            <div id="cm-fn" class="font-display" style="font-size:2rem;font-weight:800;color:var(--fake-color)">—</div>
+          </div>
+          <div style="background:rgba(0,208,132,0.12);border:1px solid rgba(0,208,132,0.2);border-radius:8px;padding:1.25rem">
+            <div style="font-size:.65rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.3rem">True Positive</div>
+            <div id="cm-tp" class="font-display" style="font-size:2rem;font-weight:800;color:var(--real-color)">—</div>
+          </div>
+        </div>
+        <div style="margin-top:1rem;font-size:.78rem;color:var(--text-muted)">
+          Rows: Actual · Columns: Predicted
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Algorithm descriptions -->
+  <div class="row g-4">
+    {% set algo_info = [
+      ("Logistic Regression", "var(--accent-blue)", "A linear classifier that models the probability of a class using a logistic function. Excellent for high-dimensional sparse data like TF-IDF features. Fast, interpretable, and often a strong baseline for text classification."),
+      ("Naive Bayes", "var(--real-color)", "A probabilistic classifier based on Bayes' theorem assuming feature independence. Multinomial NB is tailored for text with word frequency data. Computationally efficient and robust on small datasets."),
+      ("Random Forest", "var(--accent-amber)", "An ensemble of decision trees trained on random subsets of features and data. Reduces overfitting through bagging and achieves high accuracy by combining diverse weak learners."),
+      ("SVM (LinearSVC)", "var(--fake-color)", "Finds the optimal hyperplane that maximizes the margin between classes in high-dimensional feature space. LinearSVC scales efficiently to large vocabularies and is highly effective for text classification."),
+    ] %}
+    {% for name, color, desc in algo_info %}
+    <div class="col-md-6">
+      <div class="feature-card">
+        <div style="font-family:var(--font-display);font-weight:700;color:{{ color }};margin-bottom:.75rem">{{ name }}</div>
+        <p style="font-size:.85rem;color:var(--text-secondary);margin:0;line-height:1.65">{{ desc }}</p>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}Prediction History — TruthLens AI{% endblock %}
+
+{% block content %}
+<div class="page-hero">
+  <div class="container">
+    <div class="page-title">🕐 Prediction History</div>
+    <div class="page-subtitle">All past analyses stored in SQLite, searchable and sortable</div>
+  </div>
+</div>
+
+<div class="container py-5">
+
+  <!-- Stats row -->
+  <div class="row g-4 mb-5">
+    <div class="col-6 col-md-3">
+      <div class="stat-card">
+        <div id="total-count" class="stat-number">—</div>
+        <div class="stat-label">Total Predictions</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="stat-card">
+        <div id="fake-count" class="stat-number" style="color:var(--fake-color)">—</div>
+        <div class="stat-label">Flagged Fake</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="stat-card">
+        <div id="real-count" class="stat-number" style="color:var(--real-color)">—</div>
+        <div class="stat-label">Confirmed Real</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="stat-card">
+        <div id="avg-confidence" class="stat-number" style="color:var(--accent-blue)">—</div>
+        <div class="stat-label">Avg Confidence</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chart + Table -->
+  <div class="row g-4">
+    <div class="col-md-3 col-lg-2">
+      <div class="card-dark text-center" style="padding:1.5rem .75rem">
+        <div style="font-size:.7rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.1em;margin-bottom:.75rem">Real vs Fake</div>
+        <canvas id="history-donut" width="160" height="120" style="display:block;margin:0 auto"></canvas>
+        <div style="display:flex;flex-direction:column;gap:.4rem;margin-top:.75rem">
+          <div style="font-size:.75rem"><span style="color:var(--fake-color)">●</span> <span style="color:var(--text-muted)">FAKE</span></div>
+          <div style="font-size:.75rem"><span style="color:var(--real-color)">●</span> <span style="color:var(--text-muted)">REAL</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-9 col-lg-10">
+      <div class="card-dark">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;margin-bottom:1.25rem">
+          <h6 class="font-display mb-0" style="font-weight:700">All Predictions</h6>
+          <input id="history-search" class="search-input" type="search"
+            placeholder="Search articles…">
+        </div>
+
+        <div style="overflow-x:auto">
+          <table class="history-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Article Preview</th>
+                <th>Result</th>
+                <th>Confidence</th>
+                <th>Source</th>
+                <th>Date/Time</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="history-body"></tbody>
+          </table>
+        </div>
+
+        <div id="empty-msg" style="display:none;text-align:center;padding:3rem;color:var(--text-muted)">
+          <div style="font-size:2rem;margin-bottom:.75rem">📭</div>
+          <div>No predictions yet. Go to <a href="/predict">Detect</a> to analyze your first article.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/history.js') }}"></script>
+{% endblock %}

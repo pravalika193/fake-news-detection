@@ -1,0 +1,207 @@
+{% extends "base.html" %}
+{% block title %}Analytics — TruthLens AI{% endblock %}
+
+{% block content %}
+<div class="page-hero">
+  <div class="container">
+    <div class="page-title">📈 Analytics Dashboard</div>
+    <div class="page-subtitle">Dataset distribution, word frequency, and model performance visualizations</div>
+  </div>
+</div>
+
+<div class="container py-5">
+
+  <!-- Dataset overview -->
+  <div class="row g-4 mb-5">
+    <div class="col-md-4">
+      <div class="card-dark h-100 text-center">
+        <div style="font-size:.7rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.1em;margin-bottom:.75rem">Dataset Distribution</div>
+        <canvas id="dataset-donut" width="220" height="160" style="display:block;margin:0 auto"></canvas>
+        <div style="display:flex;justify-content:center;gap:2rem;margin-top:1rem">
+          <div>
+            <div class="font-mono" style="font-size:1.4rem;font-weight:700;color:var(--fake-color)">{{ stats.fake_count or 1000 }}</div>
+            <div style="font-size:.72rem;color:var(--text-muted)">FAKE</div>
+          </div>
+          <div>
+            <div class="font-mono" style="font-size:1.4rem;font-weight:700;color:var(--real-color)">{{ stats.real_count or 1000 }}</div>
+            <div style="font-size:.72rem;color:var(--text-muted)">REAL</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-8">
+      <div class="card-dark h-100">
+        <div style="font-size:.7rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.1em;margin-bottom:.75rem">Dataset Summary</div>
+        <div class="row g-3">
+          {% set kv = [
+            ("Total Samples",    stats.total_samples or 2000,   "#"),
+            ("REAL Articles",    stats.real_count or 1000,      "#"),
+            ("FAKE Articles",    stats.fake_count or 1000,      "#"),
+            ("Vocabulary Size",  stats.vocabulary_size or 8500, "#"),
+            ("Best Model",       stats.best_model or "LR",      ""),
+            ("Best Accuracy",    (stats.best_accuracy or 100)|string + "%", ""),
+          ] %}
+          {% for label, value, suffix in kv %}
+          <div class="col-sm-4">
+            <div style="background:var(--bg-secondary);border:1px solid var(--border);border-radius:8px;padding:1rem">
+              <div style="font-size:.65rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.1em;margin-bottom:.3rem">{{ label }}</div>
+              <div class="font-mono" style="font-size:1.1rem;font-weight:700;color:var(--text-primary)">{{ value }}</div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Words -->
+  <div class="row g-4 mb-5">
+    <div class="col-12">
+      <div class="card-dark">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem">
+          <h6 class="font-display mb-0" style="font-weight:700">Top TF-IDF Terms</h6>
+          <span style="font-size:.75rem;color:var(--text-muted)">Top 20 most discriminative features</span>
+        </div>
+        <div id="word-cloud" style="display:flex;flex-wrap:wrap;gap:.5rem">
+          {% for w in top_words[:20] %}
+          <div style="
+            background:rgba(74,144,226,{{ [0.05 + loop.index0 * 0.004, 0.25] | min }});
+            border:1px solid rgba(74,144,226,{{ [0.1 + loop.index0 * 0.005, 0.3] | min }});
+            border-radius:100px;
+            padding:5px 14px;
+            font-family:var(--font-mono);
+            font-size:{{ [0.7 + (20 - loop.index0) * 0.018, 1.05] | min }}rem;
+            color:var(--text-primary);
+            cursor:default;
+            transition:.2s;
+          "
+          title="TF-IDF score: {{ w.score }}"
+          onmouseover="this.style.background='rgba(74,144,226,0.25)'"
+          onmouseout="this.style.background=''">
+            {{ w.word }}
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Model radar / performance -->
+  <div class="row g-4 mb-5">
+    <div class="col-12">
+      <div class="card-dark">
+        <h6 class="font-display mb-3" style="font-weight:700">All-Model Performance Overview</h6>
+        <canvas id="all-models-chart" width="900" height="250"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- NLP Pipeline overview -->
+  <div class="row g-4">
+    <div class="col-12">
+      <div class="card-dark">
+        <h6 class="font-display mb-4" style="font-weight:700">NLP Preprocessing Pipeline</h6>
+        <div style="display:flex;align-items:flex-start;gap:0;overflow-x:auto;padding-bottom:.5rem">
+          {% set pipeline = [
+            ("📥", "Raw Text", "Original article or headline input"),
+            ("🔡", "Lowercase", "Convert all text to lowercase"),
+            ("🚫", "Remove Noise", "Strip URLs, HTML, punctuation"),
+            ("✂️", "Tokenize", "Split into individual word tokens"),
+            ("🗑️", "Stopwords", "Remove common words (the, is, at…)"),
+            ("🌱", "Lemmatize", "Reduce words to base form"),
+            ("📊", "TF-IDF", "Compute term frequency-inverse doc frequency"),
+            ("🤖", "Predict", "ML model outputs REAL or FAKE"),
+          ] %}
+          {% for icon, title, desc in pipeline %}
+          <div style="display:flex;align-items:center;flex-shrink:0">
+            <div style="text-align:center;width:120px">
+              <div style="font-size:1.5rem;margin-bottom:.4rem">{{ icon }}</div>
+              <div style="font-family:var(--font-display);font-weight:700;font-size:.8rem;margin-bottom:.25rem">{{ title }}</div>
+              <div style="font-size:.68rem;color:var(--text-muted);line-height:1.4">{{ desc }}</div>
+            </div>
+            {% if not loop.last %}
+            <div style="width:32px;text-align:center;color:var(--text-muted);font-size:1.2rem;flex-shrink:0">→</div>
+            {% endif %}
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", async () => {
+  // Dataset donut
+  drawDonut("dataset-donut",
+    [{{ stats.fake_count or 1000 }}, {{ stats.real_count or 1000 }}],
+    ["#ff3b5c", "#00d084"],
+    ["FAKE", "REAL"]
+  );
+
+  // All-models chart
+  const res = await fetch("/api/metrics").then(r => r.json()).catch(() => []);
+  if (res.length) {
+    const names = res.map(m => m.name);
+    // Multi-series bar: group by metric
+    drawGroupedBars("all-models-chart", names, res);
+  }
+});
+
+function drawGroupedBars(canvasId, names, metrics) {
+  const canvas = document.getElementById(canvasId);
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  const W = canvas.width, H = canvas.height;
+  const pad = { top: 20, right: 20, bottom: 40, left: 50 };
+  const metricKeys = ["accuracy", "precision", "recall", "f1"];
+  const metricLabels = ["Accuracy", "Precision", "Recall", "F1"];
+  const metricColors = ["#4a90e2", "#00d084", "#f5a623", "#ff3b5c"];
+
+  const groupW = (W - pad.left - pad.right) / names.length;
+  const barW = groupW / (metricKeys.length + 1);
+  const maxVal = 100;
+
+  ctx.clearRect(0, 0, W, H);
+
+  // Y-axis gridlines
+  for (let v = 0; v <= 100; v += 25) {
+    const y = pad.top + ((maxVal - v) / maxVal) * (H - pad.top - pad.bottom);
+    ctx.strokeStyle = "rgba(255,255,255,0.05)";
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(pad.left, y); ctx.lineTo(W - pad.right, y); ctx.stroke();
+    ctx.fillStyle = "#4a5568"; ctx.font = "10px 'JetBrains Mono',monospace"; ctx.textAlign = "right";
+    ctx.fillText(v + "%", pad.left - 5, y + 4);
+  }
+
+  // Bars
+  names.forEach((name, ni) => {
+    metricKeys.forEach((key, ki) => {
+      const val = metrics[ni][key];
+      const x = pad.left + ni * groupW + ki * barW + barW * 0.3;
+      const barH = ((val / maxVal) * (H - pad.top - pad.bottom));
+      const y = H - pad.bottom - barH;
+
+      ctx.fillStyle = metricColors[ki] + "cc";
+      ctx.beginPath();
+      ctx.roundRect(x, y, barW * 0.75, barH, [3,3,0,0]);
+      ctx.fill();
+    });
+    // X label
+    ctx.fillStyle = "#8892a4"; ctx.font = "11px 'DM Sans',sans-serif"; ctx.textAlign = "center";
+    ctx.fillText(name.split(" ")[0], pad.left + ni * groupW + groupW / 2, H - pad.bottom + 16);
+  });
+
+  // Legend
+  const lx = W - pad.right - metricLabels.length * 90;
+  metricLabels.forEach((lbl, i) => {
+    ctx.fillStyle = metricColors[i];
+    ctx.fillRect(lx + i * 90, 4, 10, 10);
+    ctx.fillStyle = "#8892a4"; ctx.font = "10px 'DM Sans',sans-serif"; ctx.textAlign = "left";
+    ctx.fillText(lbl, lx + i * 90 + 14, 13);
+  });
+}
+</script>
+{% endblock %}

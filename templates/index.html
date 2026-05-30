@@ -1,0 +1,213 @@
+{% extends "base.html" %}
+{% block title %}TruthLens AI — Fake News Detection{% endblock %}
+
+{% block content %}
+
+<!-- ── Hero ── -->
+<section class="hero-section">
+  <div class="hero-bg"></div>
+  <div class="hero-grid-lines"></div>
+  <div class="container position-relative">
+    <div class="row align-items-center gy-5">
+      <div class="col-lg-6">
+        <div class="hero-badge">
+          <span>●</span> AI-Powered Detection
+        </div>
+        <h1 class="hero-title">
+          Separate<br>
+          <span class="highlight-real">Truth</span> from
+          <span class="highlight-fake">Fiction</span><br>
+          Instantly
+        </h1>
+        <p class="hero-subtitle">
+          TruthLens uses advanced NLP and machine learning to analyze news articles,
+          headlines, and web content — delivering real-time verdicts with confidence scores.
+        </p>
+        <div class="d-flex flex-wrap gap-3">
+          <a href="/predict" class="btn-hero-primary">
+            <span>⚡</span> Analyze News
+          </a>
+          <a href="/dashboard" class="btn-hero-secondary">
+            <span>📊</span> Model Stats
+          </a>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="hero-visual">
+          <div class="news-card-mockup">
+            <div class="mockup-header">
+              <div class="mockup-dot red"></div>
+              <div class="mockup-dot amber"></div>
+              <div class="mockup-dot green"></div>
+              <span style="font-size:.75rem;color:var(--text-muted);margin-left:8px;font-family:var(--font-mono)">article_analysis.txt</span>
+            </div>
+            <div class="mockup-line" style="width:80%"></div>
+            <div class="mockup-line" style="width:95%"></div>
+            <div class="mockup-line" style="width:60%"></div>
+            <div class="mockup-line" style="width:88%;margin-top:16px"></div>
+            <div class="mockup-line" style="width:75%"></div>
+            <div class="mockup-line" style="width:50%"></div>
+
+            <div style="margin-top:1.5rem">
+              <div style="font-size:.7rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.1em;margin-bottom:.5rem;font-family:var(--font-mono)">Analysis Result</div>
+              <div class="mockup-result">
+                <div>
+                  <div class="result-label">⚠ FAKE NEWS</div>
+                  <div style="font-size:.78rem;color:var(--text-secondary);margin-top:2px">High manipulation indicators</div>
+                </div>
+                <div class="confidence-badge">94.7%</div>
+              </div>
+              <div class="mockup-result real-result" style="margin-top:.6rem">
+                <div>
+                  <div class="result-label real">✓ REAL NEWS</div>
+                  <div style="font-size:.78rem;color:var(--text-secondary);margin-top:2px">Credible source indicators</div>
+                </div>
+                <div class="confidence-badge">87.3%</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Stats ── -->
+<section class="py-5" style="background:var(--bg-secondary);border-top:1px solid var(--border);border-bottom:1px solid var(--border)">
+  <div class="container">
+    <div class="row g-4 text-center">
+      <div class="col-6 col-md-3">
+        <div class="stat-card">
+          <div class="stat-number" data-counter="{{ stats.total_samples or 2000 }}">0</div>
+          <div class="stat-label">Training Articles</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-card">
+          <div class="stat-number" data-counter="4">0</div>
+          <div class="stat-label">ML Models</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-card">
+          <div class="stat-number" data-counter="{{ best_acc | round(1) }}" data-suffix="%">0%</div>
+          <div class="stat-label">Best Accuracy</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-card">
+          <div class="stat-number" data-counter="{{ stats.vocabulary_size or 8500 }}">0</div>
+          <div class="stat-label">Vocabulary Size</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Features ── -->
+<section class="py-6" style="padding:5rem 0">
+  <div class="container">
+    <div class="section-header text-center">
+      <div class="section-tag">What we offer</div>
+      <h2 class="section-title">Everything You Need to<br>Spot Misinformation</h2>
+      <p class="section-subtitle mx-auto">
+        A complete ML-powered toolkit for detecting fake news across text, headlines, and web articles.
+      </p>
+    </div>
+    <div class="row g-4 mt-2">
+      <div class="col-md-6 col-lg-4">
+        <div class="feature-card">
+          <div class="feature-icon red">⚡</div>
+          <div class="feature-title">Real-Time Detection</div>
+          <div class="feature-desc">Paste any news article or headline and receive an instant verdict with confidence score and probability breakdown.</div>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="feature-card">
+          <div class="feature-icon blue">🔗</div>
+          <div class="feature-title">URL Analyzer</div>
+          <div class="feature-desc">Enter a news URL and the system automatically fetches and extracts article text for analysis — no copy-paste needed.</div>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="feature-card">
+          <div class="feature-icon green">📊</div>
+          <div class="feature-title">Model Comparison</div>
+          <div class="feature-desc">Compare Logistic Regression, Naive Bayes, Random Forest, and SVM side-by-side with full accuracy/F1/precision metrics.</div>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="feature-card">
+          <div class="feature-icon amber">📈</div>
+          <div class="feature-title">Analytics Dashboard</div>
+          <div class="feature-desc">Visualize dataset distribution, word frequency charts, and model performance graphs in an interactive dashboard.</div>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="feature-card">
+          <div class="feature-icon purple">🕐</div>
+          <div class="feature-title">Prediction History</div>
+          <div class="feature-desc">Every analysis is stored in SQLite. Search, filter, and review your full prediction history with confidence scores.</div>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="feature-card">
+          <div class="feature-icon blue">🧠</div>
+          <div class="feature-title">NLP Pipeline</div>
+          <div class="feature-desc">Full preprocessing: lowercasing, stopword removal, lemmatization, TF-IDF vectorization with bigrams.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── ML Pipeline visual ── -->
+<section style="background:var(--bg-secondary);border-top:1px solid var(--border);padding:5rem 0">
+  <div class="container">
+    <div class="row align-items-center gy-5">
+      <div class="col-lg-5">
+        <div class="section-tag">Under the hood</div>
+        <h2 class="section-title">Complete ML Pipeline</h2>
+        <p class="section-subtitle">
+          From raw article text to a reliable prediction — every step optimized for accuracy.
+        </p>
+        <a href="/dashboard" class="btn-hero-secondary mt-4">View Model Results →</a>
+      </div>
+      <div class="col-lg-7">
+        <div class="d-flex flex-column gap-3">
+          {% set steps = [
+            ("01", "Data Collection", "2,000 labeled articles (REAL/FAKE) used for training", "var(--accent-blue)"),
+            ("02", "Text Preprocessing", "Lowercase · Stopwords · Lemmatization · Punctuation removal", "var(--accent-green)"),
+            ("03", "TF-IDF Vectorization", "10,000-feature bigram TF-IDF representation", "var(--accent-amber)"),
+            ("04", "Model Training", "4 classifiers trained with 80/20 train-test split", "var(--fake-color)"),
+            ("05", "Evaluation & Selection", "Best model saved based on F1 score", "var(--accent-purple)"),
+          ] %}
+          {% for num, title, desc, color in steps %}
+          <div style="display:flex;gap:1rem;align-items:flex-start">
+            <div style="width:40px;height:40px;border-radius:8px;background:rgba(255,255,255,0.05);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-family:var(--font-mono);font-size:.75rem;color:{{ color }};font-weight:700">{{ num }}</div>
+            <div>
+              <div style="font-family:var(--font-display);font-weight:700;margin-bottom:2px">{{ title }}</div>
+              <div style="font-size:.85rem;color:var(--text-secondary)">{{ desc }}</div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── CTA ── -->
+<section style="padding:5rem 0;text-align:center">
+  <div class="container">
+    <div style="max-width:600px;margin:0 auto">
+      <h2 class="section-title">Ready to Detect Fake News?</h2>
+      <p class="section-subtitle mx-auto mt-2 mb-4">
+        Try TruthLens on any article, headline, or URL — results in under a second.
+      </p>
+      <a href="/predict" class="btn-hero-primary">Start Analyzing →</a>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

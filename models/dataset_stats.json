@@ -1,0 +1,9 @@
+{
+  "total_samples": 2000,
+  "real_count": 1000,
+  "fake_count": 1000,
+  "best_model": "Logistic Regression",
+  "best_accuracy": 100.0,
+  "best_f1": 100.0,
+  "vocabulary_size": 1850
+}
